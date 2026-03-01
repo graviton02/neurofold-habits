@@ -32,9 +32,9 @@ export function Dashboard() {
   return (
     <div className="crt-overlay min-h-screen p-4 md:p-6">
       {/* Header */}
-      <header className="flex items-center justify-between mb-6">
-        <h1 className="font-pixel text-lg md:text-xl text-cyan-400">NEUROFOLD</h1>
-        <div className="font-pixel text-xs text-white/80">
+      <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-6">
+        <h1 className="font-pixel text-base sm:text-lg md:text-xl text-cyan-400">NEUROFOLD</h1>
+        <div className="font-pixel text-[10px] sm:text-xs text-white/80">
           Level {profile.level} • {profile.totalXp.toLocaleString()} XP
         </div>
       </header>

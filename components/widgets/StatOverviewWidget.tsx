@@ -26,12 +26,12 @@ export function StatOverviewWidget({ profile, streaks }: StatOverviewWidgetProps
           const multiplier = streak ? getStreakMultiplier(streak.currentStreak) : 1.0;
 
           return (
-            <div key={stat.id} className="flex items-center gap-3">
-              <span className="font-pixel text-[10px] w-24 truncate" style={{ color: stat.color }}>
+            <div key={stat.id} className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <span className="font-pixel text-[10px] w-20 sm:w-24 truncate" style={{ color: stat.color }}>
                 {stat.name}
               </span>
-              <span className="font-mono-data text-xs text-white/60 w-12">Lv {level}</span>
-              <div className="flex-1 h-4 bg-white/5 rounded-sm overflow-hidden pixel-border">
+              <span className="font-mono-data text-xs text-white/60 w-10 sm:w-12">Lv {level}</span>
+              <div className="flex-1 min-w-[80px] h-4 bg-white/5 rounded-sm overflow-hidden pixel-border">
                 <div
                   className="h-full transition-all duration-500"
                   style={{
@@ -41,9 +41,9 @@ export function StatOverviewWidget({ profile, streaks }: StatOverviewWidgetProps
                   }}
                 />
               </div>
-              <span className="font-mono-data text-xs text-white/40 w-16 text-right">{xp} XP</span>
+              <span className="font-mono-data text-xs text-white/40 w-14 sm:w-16 text-right">{xp} XP</span>
               {streak && streak.currentStreak > 0 && (
-                <span className="font-mono-data text-[10px] text-orange-400 w-20 text-right">
+                <span className="hidden sm:inline font-mono-data text-[10px] text-orange-400 w-20 text-right">
                   {streak.currentStreak}d ({multiplier}x)
                 </span>
               )}

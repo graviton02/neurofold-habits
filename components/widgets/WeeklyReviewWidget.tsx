@@ -72,7 +72,7 @@ export function WeeklyReviewWidget() {
         <h2 className="font-pixel text-xs text-white/60">WEEKLY REVIEW</h2>
         <span className="font-pixel text-xs text-white/40">{isExpanded ? "\u25B4" : "\u25BE"}</span>
       </button>
-      <div className="flex gap-6 mt-3 font-mono-data text-xs">
+      <div className="flex flex-wrap gap-3 sm:gap-6 mt-3 font-mono-data text-xs">
         <span className="text-white/80">+{totalXp} XP this week</span>
         {topStat && <span style={{ color: topStat.color }}>Top: {topStat.name}</span>}
         <span className="text-white/40">Avg: {avgPerDay}/day</span>
