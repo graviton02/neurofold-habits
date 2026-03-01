@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Doc, Id } from "@/convex/_generated/dataModel";
 import { STATS } from "@/lib/constants";
 import { getStreakMultiplier } from "@/lib/game";
+import { XpToastContainer } from "../XpToast";
 
 interface ChecklistWidgetProps {
   actions: Doc<"actions">[];
@@ -19,6 +21,9 @@ export function ChecklistWidget({
   onComplete,
   onUncomplete,
 }: ChecklistWidgetProps) {
+  const [toasts, setToasts] = useState<
+    Array<{ id: string; xp: number; color: string }>
+  >([]);
   const streakMap = Object.fromEntries(streaks.map((s) => [s.statId, s]));
 
   return (
@@ -43,26 +48,46 @@ export function ChecklistWidget({
                   const displayXp = Math.round(action.xpValue * multiplier);
 
                   return (
-                    <label
-                      key={action._id}
-                      className={`flex items-center gap-2 cursor-pointer group ${isCompleted ? "opacity-50" : ""}`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isCompleted}
-                        onChange={() =>
-                          isCompleted ? onUncomplete(action._id) : onComplete(action._id)
-                        }
-                        className="accent-current"
-                        style={{ accentColor: stat.color } as React.CSSProperties}
+                    <div key={action._id} className="relative">
+                      <label
+                        className={`flex items-center gap-2 cursor-pointer group ${isCompleted ? "opacity-50" : ""}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isCompleted}
+                          onChange={() => {
+                            if (isCompleted) {
+                              onUncomplete(action._id);
+                            } else {
+                              onComplete(action._id);
+                              const toastId = `${action._id}-${Date.now()}`;
+                              setToasts((prev) => [
+                                ...prev,
+                                { id: toastId, xp: displayXp, color: stat.color },
+                              ]);
+                              setTimeout(() => {
+                                setToasts((prev) =>
+                                  prev.filter((t) => t.id !== toastId)
+                                );
+                              }, 1000);
+                            }
+                          }}
+                          className="accent-current"
+                          style={{ accentColor: stat.color } as React.CSSProperties}
+                        />
+                        <span className={`font-mono-data text-xs text-white/80 flex-1 ${isCompleted ? "line-through" : ""}`}>
+                          {action.name}
+                        </span>
+                        <span className="font-mono-data text-[10px]" style={{ color: stat.color }}>
+                          +{displayXp}
+                        </span>
+                      </label>
+                      <XpToastContainer
+                        toasts={toasts.filter((t) =>
+                          t.id.startsWith(action._id)
+                        )}
                       />
-                      <span className={`font-mono-data text-xs text-white/80 flex-1 ${isCompleted ? "line-through" : ""}`}>
-                        {action.name}
-                      </span>
-                      <span className="font-mono-data text-[10px]" style={{ color: stat.color }}>
-                        +{displayXp}
-                      </span>
-                    </label>
+                    </div>
                   );
                 })}
               </div>

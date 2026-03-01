@@ -19,10 +19,13 @@ export function CharacterWidget({ profile, streaks }: CharacterWidgetProps) {
 
   return (
     <div className="pixel-border rounded-lg bg-white/5 p-4 flex flex-col items-center gap-3">
-      {/* Avatar placeholder */}
-      <div className="w-24 h-24 bg-white/10 rounded border-2 border-cyan-400/30 flex items-center justify-center">
-        <span className="font-pixel text-2xl text-cyan-400">?</span>
-      </div>
+      {/* Pixel art avatar */}
+      <img
+        src="/sprites/avatar.png"
+        alt="Character"
+        className="w-24 h-24"
+        style={{ imageRendering: "pixelated" }}
+      />
       <div className="text-center">
         <p className="font-pixel text-[10px] text-white/60">LEVEL</p>
         <p className="font-pixel text-2xl text-white">{profile.level}</p>
