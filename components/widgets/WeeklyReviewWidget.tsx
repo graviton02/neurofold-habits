@@ -4,6 +4,14 @@ import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { STATS } from "@/lib/constants";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 
 function getWeekRange(): { startDate: string; endDate: string } {
   const now = new Date();
@@ -38,6 +46,26 @@ export function WeeklyReviewWidget() {
   const topStatId = Object.entries(xpByStat).sort(([, a], [, b]) => b - a)[0]?.[0];
   const topStat = STATS.find((s) => s.id === topStatId);
 
+  const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+  // Generate all 7 days of the week
+  const chartData = [];
+  const monday = new Date(startDate + "T00:00:00");
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const dateStr = d.toISOString().split("T")[0];
+    const dayLogs = weekLogs.filter((log) => log.date === dateStr);
+
+    const entry: Record<string, number | string> = { day: DAY_NAMES[i] };
+    for (const stat of STATS) {
+      entry[stat.id] = dayLogs
+        .filter((l) => l.statId === stat.id)
+        .reduce((sum, l) => sum + l.xpEarned, 0);
+    }
+    chartData.push(entry);
+  }
+
   return (
     <div className="pixel-border rounded-lg bg-white/5 p-4">
       <button onClick={() => setIsExpanded(!isExpanded)} className="w-full flex items-center justify-between">
@@ -50,6 +78,45 @@ export function WeeklyReviewWidget() {
         <span className="text-white/40">Avg: {avgPerDay}/day</span>
       </div>
       {isExpanded && (
+        <>
+        <div className="mt-4 mb-4 h-40">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartData}>
+              <XAxis
+                dataKey="day"
+                tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10, fontFamily: "var(--font-mono)" }}
+                axisLine={{ stroke: "rgba(255,255,255,0.1)" }}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fill: "rgba(255,255,255,0.3)", fontSize: 10, fontFamily: "var(--font-mono)" }}
+                axisLine={false}
+                tickLine={false}
+                width={30}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "#1a1a1a",
+                  border: "2px solid rgba(255,255,255,0.15)",
+                  borderRadius: "4px",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "11px",
+                }}
+                itemStyle={{ color: "rgba(255,255,255,0.8)" }}
+                labelStyle={{ color: "rgba(255,255,255,0.5)", fontFamily: "var(--font-mono)" }}
+              />
+              {STATS.map((stat) => (
+                <Bar
+                  key={stat.id}
+                  dataKey={stat.id}
+                  stackId="xp"
+                  fill={stat.color}
+                  name={stat.name}
+                />
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
         <div className="mt-4 space-y-2">
           {STATS.map((stat) => {
             const statXp = xpByStat[stat.id] || 0;
@@ -65,6 +132,7 @@ export function WeeklyReviewWidget() {
             );
           })}
         </div>
+        </>
       )}
     </div>
   );
