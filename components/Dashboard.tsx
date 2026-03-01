@@ -1,0 +1,61 @@
+"use client";
+
+import { useQuery, useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { getToday } from "@/lib/game";
+import { CharacterWidget } from "./widgets/CharacterWidget";
+import { ChecklistWidget } from "./widgets/ChecklistWidget";
+import { StatOverviewWidget } from "./widgets/StatOverviewWidget";
+import { WeeklyReviewWidget } from "./widgets/WeeklyReviewWidget";
+
+export function Dashboard() {
+  const profile = useQuery(api.queries.getProfile);
+  const actions = useQuery(api.queries.getActions);
+  const streaks = useQuery(api.queries.getStreaks);
+  const todayLogs = useQuery(api.queries.getTodayLogs, { date: getToday() });
+
+  const completeAction = useMutation(api.mutations.completeAction);
+  const uncompleteAction = useMutation(api.mutations.uncompleteAction);
+
+  if (!profile || !actions || !streaks || todayLogs === undefined) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="font-pixel text-sm text-cyan-400 animate-pulse">
+          LOADING NEURAL MATRIX...
+        </p>
+      </div>
+    );
+  }
+
+  const completedActionIds = new Set(todayLogs.map((log) => log.actionId));
+
+  return (
+    <div className="crt-overlay min-h-screen p-4 md:p-6">
+      {/* Header */}
+      <header className="flex items-center justify-between mb-6">
+        <h1 className="font-pixel text-lg md:text-xl text-cyan-400">NEUROFOLD</h1>
+        <div className="font-pixel text-xs text-white/80">
+          Level {profile.level} • {profile.totalXp.toLocaleString()} XP
+        </div>
+      </header>
+
+      {/* Command Center Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
+        <CharacterWidget profile={profile} streaks={streaks} />
+        <ChecklistWidget
+          actions={actions}
+          completedActionIds={completedActionIds}
+          streaks={streaks}
+          onComplete={(actionId) => completeAction({ actionId })}
+          onUncomplete={(actionId) => uncompleteAction({ actionId })}
+        />
+        <div className="lg:col-span-2">
+          <StatOverviewWidget profile={profile} streaks={streaks} />
+        </div>
+        <div className="lg:col-span-2">
+          <WeeklyReviewWidget />
+        </div>
+      </div>
+    </div>
+  );
+}
