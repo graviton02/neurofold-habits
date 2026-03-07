@@ -29,7 +29,7 @@ export default function SeedPage() {
       {status && (
         <p className="font-mono-data text-sm text-white/60 mt-2">{status}</p>
       )}
-      <a href="/" className="font-mono-data text-xs text-white/30 hover:text-white/60 mt-4">
+      <a href="/app" className="font-mono-data text-xs text-white/30 hover:text-white/60 mt-4">
         ← Back to Dashboard
       </a>
     </div>

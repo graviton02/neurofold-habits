@@ -1,18 +1,6 @@
 import type { Metadata } from "next";
-import { Press_Start_2P, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
-import { ConvexClientProvider } from "./ConvexClientProvider";
-
-const pressStart = Press_Start_2P({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-pixel",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-});
+import { Providers } from "./Providers";
+import "@/app/globals.css";
 
 export const metadata: Metadata = {
   title: "NeuroFold",
@@ -26,10 +14,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body
-        className={`${pressStart.variable} ${jetbrainsMono.variable} bg-[#0a0a0a] text-white antialiased`}
-      >
-        <ConvexClientProvider>{children}</ConvexClientProvider>
+      <body className="bg-page-bg text-text-primary">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

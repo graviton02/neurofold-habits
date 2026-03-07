@@ -6,9 +6,11 @@ export default defineSchema({
     statId: v.string(),
     name: v.string(),
     xpValue: v.number(),
-    isDaily: v.boolean(),
+    date: v.string(),
     sortOrder: v.number(),
-  }).index("by_stat", ["statId"]),
+  })
+    .index("by_date", ["date"])
+    .index("by_stat_and_date", ["statId", "date"]),
 
   logs: defineTable({
     actionId: v.id("actions"),

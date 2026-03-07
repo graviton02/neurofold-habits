@@ -9,18 +9,11 @@ export const getProfile = query({
 });
 
 export const getActions = query({
-  args: {},
-  handler: async (ctx) => {
-    return await ctx.db.query("actions").collect();
-  },
-});
-
-export const getActionsByStat = query({
-  args: { statId: v.string() },
+  args: { date: v.string() },
   handler: async (ctx, args) => {
     return await ctx.db
       .query("actions")
-      .withIndex("by_stat", (q) => q.eq("statId", args.statId))
+      .withIndex("by_date", (q) => q.eq("date", args.date))
       .collect();
   },
 });

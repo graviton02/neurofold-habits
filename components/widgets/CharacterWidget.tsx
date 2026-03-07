@@ -18,32 +18,37 @@ export function CharacterWidget({ profile, streaks }: CharacterWidgetProps) {
   );
 
   return (
-    <div className="pixel-border rounded-lg bg-white/5 p-4 flex flex-col items-center gap-3">
-      {/* Pixel art avatar */}
-      <img
-        src="/sprites/avatar.png"
-        alt="Character"
-        className="w-24 h-24"
-        style={{ imageRendering: "pixelated" }}
-      />
-      <div className="text-center">
-        <p className="font-pixel text-[10px] text-white/60">LEVEL</p>
-        <p className="font-pixel text-2xl text-white">{profile.level}</p>
+    <div className="pixel-border rounded-lg bg-white/5 flex flex-col items-center h-full">
+      {/* Avatar area */}
+      <div className="relative overflow-hidden w-full flex items-center justify-center p-6 flex-1 min-h-0">
+        <img
+          src="/sprites/avatar.png"
+          alt="Character"
+          className="w-40 h-40"
+          style={{ imageRendering: "pixelated" }}
+        />
       </div>
-      {bestStreak && bestStreak.currentStreak > 0 && (
+      {/* Stats below shader */}
+      <div className="flex flex-col items-center gap-3 p-5 w-full">
         <div className="text-center">
-          <p className="font-pixel text-[10px] text-white/40">BEST STREAK</p>
-          <p className="font-mono-data text-sm text-orange-400">
-            {bestStreak.currentStreak}d
-          </p>
+          <p className="font-pixel text-xs text-white/60">LEVEL</p>
+          <p className="font-pixel text-3xl text-white">{profile.level}</p>
         </div>
-      )}
-      {bestMultiplier > 1.0 && (
-        <div className="text-center">
-          <p className="font-pixel text-[10px] text-white/40">MULTIPLIER</p>
-          <p className="font-mono-data text-sm text-yellow-400">{bestMultiplier}x</p>
-        </div>
-      )}
+        {bestStreak && bestStreak.currentStreak > 0 && (
+          <div className="text-center">
+            <p className="font-pixel text-xs text-white/40">BEST STREAK</p>
+            <p className="font-mono-data text-base text-orange-400">
+              {bestStreak.currentStreak}d
+            </p>
+          </div>
+        )}
+        {bestMultiplier > 1.0 && (
+          <div className="text-center">
+            <p className="font-pixel text-xs text-white/40">MULTIPLIER</p>
+            <p className="font-mono-data text-base text-yellow-400">{bestMultiplier}x</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

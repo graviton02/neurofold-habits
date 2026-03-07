@@ -186,3 +186,92 @@ export const uncompleteAction = mutation({
     return { xpRemoved: log.xpEarned };
   },
 });
+
+const VALID_STATS = ["cognition", "body", "discipline", "creation"];
+
+export const createAction = mutation({
+  args: {
+    statId: v.string(),
+    name: v.string(),
+    xpValue: v.number(),
+  },
+  handler: async (ctx, args) => {
+    if (!VALID_STATS.includes(args.statId)) {
+      throw new Error("Invalid statId");
+    }
+    if (!args.name.trim()) {
+      throw new Error("Action name cannot be empty");
+    }
+    if (args.xpValue <= 0) {
+      throw new Error("XP value must be positive");
+    }
+
+    const today = getToday();
+
+    // Get max sortOrder for this stat on today's date
+    const existing = await ctx.db
+      .query("actions")
+      .withIndex("by_stat_and_date", (q) =>
+        q.eq("statId", args.statId).eq("date", today)
+      )
+      .collect();
+    const maxSort = existing.reduce((max, a) => Math.max(max, a.sortOrder), 0);
+
+    const actionId = await ctx.db.insert("actions", {
+      statId: args.statId,
+      name: args.name.trim(),
+      xpValue: args.xpValue,
+      date: today,
+      sortOrder: maxSort + 1,
+    });
+
+    return actionId;
+  },
+});
+
+export const deleteAction = mutation({
+  args: {
+    actionId: v.id("actions"),
+  },
+  handler: async (ctx, args) => {
+    const action = await ctx.db.get(args.actionId);
+    if (!action) throw new Error("Action not found");
+
+    const today = getToday();
+
+    // Find and delete today's log for this action, reverse XP
+    const todayLog = await ctx.db
+      .query("logs")
+      .withIndex("by_action_and_date", (q) =>
+        q.eq("actionId", args.actionId).eq("date", today)
+      )
+      .first();
+
+    if (todayLog) {
+      const profile = await ctx.db.query("profile").first();
+      if (profile) {
+        const statId = action.statId as "cognition" | "body" | "discipline" | "creation";
+        const newTotalXp = Math.max(0, profile.totalXp - todayLog.xpEarned);
+        const newStatXp = Math.max(0, profile.xpByStat[statId] - todayLog.xpEarned);
+
+        await ctx.db.patch(profile._id, {
+          totalXp: newTotalXp,
+          level: Math.floor(newTotalXp / 100),
+          xpByStat: {
+            ...profile.xpByStat,
+            [statId]: newStatXp,
+          },
+          levelByStat: {
+            ...profile.levelByStat,
+            [statId]: Math.floor(newStatXp / 100),
+          },
+        });
+      }
+
+      await ctx.db.delete(todayLog._id);
+    }
+
+    // Delete the action itself
+    await ctx.db.delete(args.actionId);
+  },
+});
