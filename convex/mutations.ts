@@ -286,7 +286,7 @@ export const updateSettings = mutation({
     }),
   },
   handler: async (ctx, args) => {
-    let settings = await ctx.db.query("settings").first();
+    const settings = await ctx.db.query("settings").first();
 
     if (!settings) {
       // Create default settings if they don't exist
@@ -322,7 +322,7 @@ export const updateActionTemplates = mutation({
       throw new Error("Invalid statId");
     }
 
-    let settings = await ctx.db.query("settings").first();
+    const settings = await ctx.db.query("settings").first();
 
     if (!settings) {
       const settingsId = await ctx.db.insert("settings", {

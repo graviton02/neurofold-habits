@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
+import Image from "next/image";
 import { useTheme } from "@/lib/theme";
 import { STATS } from "@/lib/constants";
 import { PixelProgressBar } from "./PixelProgressBar";
@@ -52,11 +53,14 @@ export function StatSystemSection() {
               className="pixel-border rounded-lg p-6 bg-[var(--color-surface)] backdrop-blur-sm"
             >
               <div className="flex items-center gap-4">
-                <img
+                <Image
                   src={`/sprites/icon-${stat.id}.png`}
-                  className="w-20 h-20"
+                  width={80}
+                  height={80}
+                  unoptimized
                   style={{ imageRendering: "pixelated" }}
                   alt={stat.name}
+                  className="w-20 h-20"
                 />
                 <span
                   className="font-pixel text-sm"

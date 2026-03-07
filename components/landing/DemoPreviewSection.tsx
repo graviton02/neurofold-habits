@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
+import Image from "next/image";
 import { useTheme } from "@/lib/theme";
 import { CrtMonitorFrame } from "./CrtMonitorFrame";
 
@@ -37,11 +38,14 @@ export function DemoPreviewSection() {
               </span>
             </div>
           ) : (
-            <img
+            <Image
               src={screenshotSrc}
               alt="NeuroFold Dashboard"
-              className="w-full h-auto block"
+              width={1920}
+              height={1080}
+              unoptimized
               onError={() => setImgError(true)}
+              className="w-full h-auto block"
             />
           )}
         </CrtMonitorFrame>

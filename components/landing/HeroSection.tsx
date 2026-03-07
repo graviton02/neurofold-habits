@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
+import Image from "next/image";
 import { useTheme } from "@/lib/theme";
 import { BootSequence } from "./BootSequence";
 
@@ -25,11 +26,14 @@ export function HeroSection() {
           transition={{ delay: 1.8, duration: 0.6, ease: "easeOut" }}
         >
           <div className="relative w-[280px] h-[280px] border-2 border-cyan-400">
-            <img
+            <Image
               src="/sprites/avatar.png"
-              className="w-full h-full"
-              style={{ imageRendering: "pixelated" }}
               alt="Neural avatar"
+              width={280}
+              height={280}
+              unoptimized
+              style={{ imageRendering: "pixelated" }}
+              className="w-full h-full"
             />
           </div>
         </motion.div>

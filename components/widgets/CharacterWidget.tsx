@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Doc } from "@/convex/_generated/dataModel";
 import { getStreakMultiplier } from "@/lib/game";
 
@@ -21,11 +22,14 @@ export function CharacterWidget({ profile, streaks }: CharacterWidgetProps) {
     <div className="pixel-border rounded-lg bg-white/5 flex flex-col items-center h-full">
       {/* Avatar area */}
       <div className="relative overflow-hidden w-full flex items-center justify-center p-6 flex-1 min-h-0">
-        <img
+        <Image
           src="/sprites/avatar.png"
           alt="Character"
-          className="w-40 h-40"
+          width={160}
+          height={160}
+          unoptimized
           style={{ imageRendering: "pixelated" }}
+          className="w-40 h-40"
         />
       </div>
       {/* Stats below shader */}
