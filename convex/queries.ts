@@ -44,3 +44,29 @@ export const getWeekLogs = query({
     );
   },
 });
+
+export const getSettings = query({
+  args: {},
+  handler: async (ctx) => {
+    const settings = await ctx.db.query("settings").first();
+    if (!settings) {
+      // Return default settings if none exist
+      return {
+        statNames: {
+          cognition: "Cognition",
+          body: "Body",
+          discipline: "Discipline",
+          creation: "Creation",
+        },
+        actionTemplates: {
+          cognition: [],
+          body: [],
+          discipline: [],
+          creation: [],
+        },
+        theme: "dark",
+      };
+    }
+    return settings;
+  },
+});

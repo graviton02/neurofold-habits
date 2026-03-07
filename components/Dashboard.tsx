@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useMutation } from "convex/react";
+import Link from "next/link";
 import { api } from "@/convex/_generated/api";
 import { getToday } from "@/lib/game";
 import { CharacterWidget } from "./widgets/CharacterWidget";
@@ -36,8 +37,16 @@ export function Dashboard() {
       {/* Header */}
       <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-6">
         <h1 className="font-pixel text-base sm:text-lg md:text-xl text-cyan-400">NEUROFOLD</h1>
-        <div className="font-pixel text-[10px] sm:text-xs text-white/80">
-          Level {profile.level} • {profile.totalXp.toLocaleString()} XP
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="font-pixel text-[10px] sm:text-xs text-white/80 flex-1 sm:flex-initial">
+            Level {profile.level} • {profile.totalXp.toLocaleString()} XP
+          </div>
+          <Link
+            href="/settings"
+            className="font-pixel text-[10px] sm:text-xs px-2 py-1 border-2 border-white/20 text-white/60 hover:border-cyan-400 hover:text-cyan-400 transition-all"
+          >
+            [⚙]
+          </Link>
         </div>
       </header>
 

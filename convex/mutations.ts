@@ -275,3 +275,81 @@ export const deleteAction = mutation({
     await ctx.db.delete(args.actionId);
   },
 });
+
+export const updateSettings = mutation({
+  args: {
+    statNames: v.object({
+      cognition: v.string(),
+      body: v.string(),
+      discipline: v.string(),
+      creation: v.string(),
+    }),
+  },
+  handler: async (ctx, args) => {
+    let settings = await ctx.db.query("settings").first();
+
+    if (!settings) {
+      // Create default settings if they don't exist
+      const settingsId = await ctx.db.insert("settings", {
+        statNames: args.statNames,
+        actionTemplates: {
+          cognition: [],
+          body: [],
+          discipline: [],
+          creation: [],
+        },
+        theme: "dark",
+      });
+      return settingsId;
+    } else {
+      // Update existing settings
+      await ctx.db.patch(settings._id, {
+        statNames: args.statNames,
+      });
+      return settings._id;
+    }
+  },
+});
+
+export const updateActionTemplates = mutation({
+  args: {
+    statId: v.string(),
+    templates: v.array(v.object({ name: v.string(), xpValue: v.number() })),
+  },
+  handler: async (ctx, args) => {
+    const VALID_STATS = ["cognition", "body", "discipline", "creation"];
+    if (!VALID_STATS.includes(args.statId)) {
+      throw new Error("Invalid statId");
+    }
+
+    let settings = await ctx.db.query("settings").first();
+
+    if (!settings) {
+      const settingsId = await ctx.db.insert("settings", {
+        statNames: {
+          cognition: "Cognition",
+          body: "Body",
+          discipline: "Discipline",
+          creation: "Creation",
+        },
+        actionTemplates: {
+          cognition: [],
+          body: [],
+          discipline: [],
+          creation: [],
+          [args.statId]: args.templates,
+        },
+        theme: "dark",
+      });
+      return settingsId;
+    } else {
+      await ctx.db.patch(settings._id, {
+        actionTemplates: {
+          ...settings.actionTemplates,
+          [args.statId]: args.templates,
+        },
+      });
+      return settings._id;
+    }
+  },
+});

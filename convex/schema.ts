@@ -48,4 +48,20 @@ export default defineSchema({
       creation: v.number(),
     }),
   }),
+
+  settings: defineTable({
+    statNames: v.object({
+      cognition: v.string(),
+      body: v.string(),
+      discipline: v.string(),
+      creation: v.string(),
+    }),
+    actionTemplates: v.object({
+      cognition: v.array(v.object({ name: v.string(), xpValue: v.number() })),
+      body: v.array(v.object({ name: v.string(), xpValue: v.number() })),
+      discipline: v.array(v.object({ name: v.string(), xpValue: v.number() })),
+      creation: v.array(v.object({ name: v.string(), xpValue: v.number() })),
+    }),
+    theme: v.string(),
+  }),
 });
