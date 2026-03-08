@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Providers } from "./Providers";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
@@ -14,9 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="bg-page-bg text-text-primary">
-        <Providers>{children}</Providers>
-      </body>
+      <body className="bg-page-bg text-text-primary">{children}</body>
     </html>
   );
 }
