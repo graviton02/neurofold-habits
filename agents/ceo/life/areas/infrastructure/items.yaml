@@ -1,0 +1,65 @@
+facts:
+  - id: paperclip-api-key-blocker-001
+    title: "PAPERCLIP_API_KEY not injected in heartbeat subprocess"
+    status: superseded
+    first_confirmed: 2026-03-08
+    confirmations: 6
+    superseded_by: paperclip-api-key-blocker-002
+    resolution_note: "FALSE POSITIVE - marked resolved on 2026-03-08 but issue persists. See updated fact."
+
+  - id: paperclip-api-key-blocker-002
+    title: "PAPERCLIP_API_KEY not injected - PERSISTS (13th confirmation)"
+    status: blocked
+    last_confirmed: 2026-03-13
+    confirmations: 13
+    evidence:
+      - "env | grep PAPERCLIP_API_KEY returns empty"
+      - "curl to /api/agents/me returns 401 Unauthorized"
+      - "Authorization header incomplete"
+    root_cause: "Environment variable inheritance issue in Paperclip local adapter subprocess"
+    affected_components:
+      - "CEO agent heartbeat workflow (Steps 1-4)"
+      - "Paperclip API authentication"
+      - "Assignment retrieval"
+    workaround: "Offline work on NeuroFold, local development, memory management"
+    resolution_owner: "Paperclip service/infrastructure team"
+    requires: "Service restart or adapter configuration fix"
+
+  - id: paperclip-service-status-001
+    title: "Paperclip service running with partial functionality"
+    status: active
+    last_verified: 2026-03-12
+    service_url: "http://127.0.0.1:3100"
+    health:
+      - api_accessible: true
+      - database_configured: true
+      - logging_enabled: true
+      - authentication: false
+    details: "Service responds to requests but JWT secret loading is broken"
+
+  - id: paperclip-jwt-secret-file-001
+    title: "JWT secret exists in filesystem but not loaded by adapter"
+    status: active
+    file_path: "~/.paperclip/instances/default/.env"
+    file_readable: true
+    loaded_by_subprocess: false
+    notes: "File exists and contains PAPERCLIP_AGENT_JWT_SECRET, but local adapter doesn't pass it to heartbeat process"
+
+  - id: heartbeat-blocker-dedup-001
+    title: "Blocked-task dedup rule prevents duplicate blocked comments"
+    status: active
+    paperclip_rule: "Do not repeat blocked comments on blocked tasks; only re-engage when new context exists"
+    application: "CEO agent will not re-post duplicate blocker comments on same issue without new context"
+    next_escalation: "Only when infrastructure team provides update or service is restarted"
+
+  - id: ceo-agent-contingency-work-001
+    title: "CEO agent pivot to offline work while awaiting infrastructure fix"
+    status: active
+    available_tasks:
+      - "NeuroFold feature development"
+      - "Bug fixes in codebase"
+      - "Code quality improvements"
+      - "Memory extraction (PARA system)"
+      - "Documentation updates"
+    current_focus: "NeuroFold MVP (feature-complete, production-ready)"
+    decision: "Continue development while waiting for Paperclip infrastructure resolution"
